@@ -14,10 +14,15 @@ st.set_page_config(
     layout="wide",
 )
 
-# Ice Slate Theme Styles
+# Clean Ice Slate / Stripe-inspired Professional Theme
 st.markdown(
     """
     <style>
+    .block-container {
+        padding-top: 2rem;
+        padding-bottom: 2.5rem;
+        max-width: 1180px;
+    }
     .stApp {
         background-color: #F8FAFC;
         color: #0F172A;
@@ -29,22 +34,25 @@ st.markdown(
     .hero-box {
         background-color: #FFFFFF;
         border: 1px solid #CBD5E1;
-        border-left: 6px solid #1D4ED8;
+        border-left: 5px solid #1D4ED8;
         border-radius: 14px;
-        padding: 1.75rem 2rem;
-        margin-bottom: 1.25rem;
+        padding: 1.8rem 2rem;
+        margin-bottom: 1.4rem;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
     .hero-title {
-        font-size: 2rem;
-        font-weight: 700;
+        font-size: 1.85rem;
+        font-weight: 750;
         color: #0F172A;
         margin: 0;
+        line-height: 1.3;
         letter-spacing: -0.02em;
     }
     .hero-subtitle {
-        font-size: 1rem;
+        font-size: 0.98rem;
         color: #475569;
-        margin: 0.4rem 0 0.9rem 0;
+        margin: 0.45rem 0 1rem 0;
+        line-height: 1.5;
     }
     .badge-row {
         display: flex;
@@ -56,29 +64,23 @@ st.markdown(
         color: #0284C7;
         border: 1px solid #BAE6FD;
         border-radius: 999px;
-        padding: 0.2rem 0.7rem;
-        font-size: 0.8rem;
+        padding: 0.22rem 0.75rem;
+        font-size: 0.78rem;
         font-weight: 600;
-    }
-    .surface-card {
-        background-color: #FFFFFF;
-        border: 1px solid #CBD5E1;
-        border-radius: 12px;
-        padding: 1.2rem 1.35rem;
-        margin-bottom: 1rem;
     }
     .metric-card {
         background-color: #FFFFFF;
         border: 1px solid #CBD5E1;
         border-top: 3px solid #0284C7;
         border-radius: 10px;
-        padding: 0.85rem 1rem;
+        padding: 0.9rem 1.15rem;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
     }
     .metric-label {
-        font-size: 0.75rem;
+        font-size: 0.72rem;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.05em;
         color: #475569;
     }
     .metric-value {
@@ -87,12 +89,21 @@ st.markdown(
         color: #0F172A;
         margin-top: 0.2rem;
     }
+    /* Style native Streamlit bordered containers cleanly */
+    div[data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: #FFFFFF;
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 12px !important;
+        padding: 0.25rem 0.5rem;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
     div.stButton > button {
         background-color: #FFFFFF;
         color: #0F172A;
         border: 1px solid #CBD5E1;
         border-radius: 8px;
         font-weight: 600;
+        transition: all 0.15s ease;
     }
     div.stButton > button:hover {
         border-color: #0284C7;
@@ -150,10 +161,10 @@ def save_opportunity(data: Opportunity):
 st.markdown(
     """
     <div class="hero-box">
-        <p class="hero-title">🎓 Tech Event &amp; Internship Filter</p>
-        <p class="hero-subtitle">
+        <div class="hero-title">🎓 Tech Event &amp; Internship Filter</div>
+        <div class="hero-subtitle">
             Structured screening agent for CSE students — flags paid certificate scams, catches expired deadlines, and saves legit leads.
-        </p>
+        </div>
         <div class="badge-row">
             <span class="badge">STATUS: READY</span>
             <span class="badge">Gemini Flash Lite</span>
@@ -177,7 +188,7 @@ with st.sidebar:
         """
     )
     st.divider()
-    st.caption("Palette: Ice Slate (#F8FAFC / #EFF6FF / #1D4ED8)")
+    st.caption("Built with Python, Streamlit, Gemini, Pydantic & Pandas.")
 
 # Top Metrics Row
 saved_count = 0
@@ -231,54 +242,52 @@ st.write("")
 left, right = st.columns([1.15, 1], gap="large")
 
 with left:
-    st.markdown('<div class="surface-card">', unsafe_allow_html=True)
-    st.markdown("#### Input Post")
-    raw_text = st.text_area(
-        "Paste opportunity text",
-        key="post_text",
-        height=190,
-        placeholder="Paste a WhatsApp, Telegram, or LinkedIn announcement...",
-        label_visibility="collapsed",
-    )
-    run_agent = st.button("Run Agent", type="primary", use_container_width=True)
-    st.markdown("</div>", unsafe_allow_html=True)
+    with st.container(border=True):
+        st.markdown("#### Input Post")
+        raw_text = st.text_area(
+            "Paste opportunity text",
+            key="post_text",
+            height=190,
+            placeholder="Paste a WhatsApp, Telegram, or LinkedIn announcement...",
+            label_visibility="collapsed",
+        )
+        run_agent = st.button("Run Agent", type="primary", use_container_width=True)
 
 with right:
-    st.markdown('<div class="surface-card">', unsafe_allow_html=True)
-    st.markdown("#### Agent Output")
-    if run_agent and raw_text.strip():
-        with st.spinner("Running extraction..."):
-            response = client.models.generate_content(
-                model="gemini-3.5-flash-lite",
-                contents=f"Extract structured details from this post:\n{raw_text}",
-                config={
-                    "response_mime_type": "application/json",
-                    "response_schema": Opportunity,
-                },
-            )
-            data = Opportunity.model_validate_json(response.text)
+    with st.container(border=True):
+        st.markdown("#### Agent Output")
+        if run_agent and raw_text.strip():
+            with st.spinner("Running extraction..."):
+                response = client.models.generate_content(
+                    model="gemini-3.5-flash-lite",
+                    contents=f"Extract structured details from this post:\n{raw_text}",
+                    config={
+                        "response_mime_type": "application/json",
+                        "response_schema": Opportunity,
+                    },
+                )
+                data = Opportunity.model_validate_json(response.text)
 
-        if data.is_paid_scam:
-            st.error(f"🚩 **SKIP:** Possible paid scam ({data.fee_or_stipend})")
-        elif is_expired(data.deadline):
-            st.warning(f"⏰ **EXPIRED:** Deadline was {data.deadline}")
+            if data.is_paid_scam:
+                st.error(f"🚩 **SKIP:** Possible paid scam ({data.fee_or_stipend})")
+            elif is_expired(data.deadline):
+                st.warning(f"⏰ **EXPIRED:** Deadline was {data.deadline}")
+            else:
+                st.success("✅ **STATUS: COMPLETE — LEGIT & SAVED**")
+                save_opportunity(data)
+
+            st.markdown(f"**{data.title}**")
+            c1, c2 = st.columns(2)
+            c1.metric("Type", data.kind)
+            c2.metric("Deadline", data.deadline)
+            st.info(f"**Eligibility:** {data.eligibility}\n\n**Fee / Stipend:** {data.fee_or_stipend}")
+
+            with st.expander("JSON Tool-Call Output"):
+                st.json(data.model_dump())
+        elif run_agent and not raw_text.strip():
+            st.warning("Paste a message or pick an example above first.")
         else:
-            st.success("✅ **STATUS: COMPLETE — LEGIT & SAVED**")
-            save_opportunity(data)
-
-        st.markdown(f"**{data.title}**")
-        c1, c2 = st.columns(2)
-        c1.metric("Type", data.kind)
-        c2.metric("Deadline", data.deadline)
-        st.info(f"**Eligibility:** {data.eligibility}\n\n**Fee / Stipend:** {data.fee_or_stipend}")
-
-        with st.expander("JSON Tool-Call Output"):
-            st.json(data.model_dump())
-    elif run_agent and not raw_text.strip():
-        st.warning("Paste a message or pick an example above first.")
-    else:
-        st.info("Select an example or paste a post, then click **Run Agent**.")
-    st.markdown("</div>", unsafe_allow_html=True)
+            st.info("Select an example or paste a post, then click **Run Agent**.")
 
 st.divider()
 st.markdown("#### Saved Opportunities Tracker")
