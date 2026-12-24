@@ -22,7 +22,7 @@ st.set_page_config(
 )
 
 CSV_FILE = "saved_opportunities.csv"
-MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 
 def get_api_key():
